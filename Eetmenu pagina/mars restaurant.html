@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Het Mars Restaurant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(to bottom, #0a0e27 0%, #1a1147 50%, #2d1b69 100%);
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #fff, 0 0 20px #00ffff, 0 0 30px #00ffff;
+            }
+
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 30px #00ffff, 0 0 40px #00ffff;
+            }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            color: #00ffff;
+            letter-spacing: 3px;
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            color: #ffaa00;
+            font-style: italic;
+        }
+
+        .menu-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 1.4em;
+            color: #ffaa00;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .item-description {
+            font-size: 0.95em;
+            color: #cccccc;
+            line-height: 1.4;
+        }
+
+        .item-price {
+            font-size: 1.5em;
+            color: #00ff88;
+            font-weight: bold;
+            margin-left: 20px;
+            white-space: nowrap;
+        }
+
+        .rocket {
+            text-align: center;
+            font-size: 3em;
+            margin: 30px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+        <div class="stars" id="stars"></div>
+
+        <div class="container">
+            <header>
+                <h1>HET MARS RESTAURANT</h1>
+                <p class="tagline">"Waar Elke Maaltijd Marstastic Is!"</p>
+            </header>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🪐 Saturnus Burger</div>
+                        <div class="item-description">Dubbele runderburger met kosmische kaasringen, asteroïde uien en
+                            onze speciale nevelsaus</div>
+                    </div>
+                    <div class="item-price">€12,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🔴 Mars Milkshake</div>
+                        <div class="item-description">Rijke red velvet shake met Martiaans stof en vanille ijs uit de
+                            asteroïdengordel</div>
+                    </div>
+                    <div class="item-price">€7,50</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🌙 Maan Nacho's</div>
+                        <div class="item-description">Knapperige tortillachips met maankaas, meteoor bonen en
+                            sterrenlicht salsa</div>
+                    </div>
+                    <div class="item-price">€9,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">☄️ Komeet Hot Wings</div>
+                        <div class="item-description">Vuurhete kippenvleugels met een spoor van vuursaus, geserveerd met
+                            koelende supernova ranch</div>
+                    </div>
+                    <div class="item-price">€11,50</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🌍 Melkweg Pizza</div>
+                        <div class="item-description">30 cm kosmische bodem met pepperoni van Pluto, Jupiter jalapeños
+                            en wervelende kaasnevel</div>
+                    </div>
+                    <div class="item-price">€15,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">⭐ Sterrenstof Friet</div>
+                        <div class="item-description">Goudgeel knapperige friet bestrooid met intergalactisch
+                            kruidenmengsel en zwarte gat ketchup</div>
+                    </div>
+                    <div class="item-price">€5,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🛸 UFO Sandwich</div>
+                        <div class="item-description">Gegrilde alien kip, meteoor sla en kosmische tomaten op een
+                            vliegende schotel broodje</div>
+                    </div>
+                    <div class="item-price">€10,75</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🌟 Supernova IJscoupe</div>
+                        <div class="item-description">Explosieve drievoudige ijscoupe met snoep meteoor stukjes,
+                            sterrenstof hagelslag en raketbrandstof karamel</div>
+                    </div>
+                    <div class="item-price">€8,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🌌 Andromeda Salade</div>
+                        <div class="item-description">Verse sla van de buitenrand met kosmische croutons, hemelse cherry
+                            tomaten en melkweg dressing</div>
+                    </div>
+                    <div class="item-price">€9,25</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">☀️ Zonnevlam Taco's</div>
+                        <div class="item-description">Drie gloeiende taco's met zon-gegrild rundvlees, fotosfeer pico de
+                            gallo en corona limoen</div>
+                    </div>
+                    <div class="item-price">€13,50</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🌠 Melkweg Smoothie</div>
+                        <div class="item-description">Romige mix van kosmische bessen, stervrucht en melkwegmelk met
+                            nevelhoning</div>
+                    </div>
+                    <div class="item-price">€6,95</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">🪐 Neptunus Zeevruchten Schotel</div>
+                        <div class="item-description">Verse vangst van de oceaanplaneet: kosmische garnalen, asteroïde
+                            calamares en Saturnus-ringen uienringen</div>
+                    </div>
+                    <div class="item-price">€19,95</div>
+                </div>
+            </div>
+            <div id="mySidenav" class="sidenav">
+                <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+                <a href="../Homepage/index.html">Home</a>
+                <a href="../Informatie/index.html">Informatie</a>
+                <a href="../Muziek/index.html">Muziek</a>
+                <a href="../Gamepage/index.html">Games</a>
+                <a href="../Filmpage/mars cinema.html">Films</a>
+                <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+                <a href="../Communicatie/index.html">Communicatie</a>
+                <a href="../Quiz/mars quiz.html">Quiz</a>
+                <a href="../Over ons/index.html">Over ons</a>
+            </div>
+
+
+
+
+        </div>
+        <footer>
+            <p>Open 24/7</p>
+            <p>Gevestigd op Maarslaan 67, Melkwegstelsel</p>
+            &copy; 2026, Maxim van Roon, Sven van Seters & Mike de Witte| Mission to Mars
+        </footer>
+    </div>
+
+    <script>
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        function openNav() {
+            document.getElementById("mySidenav").style.width = "250px";
+            document.getElementById("main").style.marginLeft = "250px";
+            document.body.style.backgroundColor = "rgba(0,0,0,0.4)";
+        }
+
+        function closeNav() {
+            document.getElementById("mySidenav").style.width = "0";
+            document.getElementById("main").style.marginLeft = "0";
+            document.body.style.backgroundColor = "white";
+        }
+    </script>
+</body>
+
+</html>

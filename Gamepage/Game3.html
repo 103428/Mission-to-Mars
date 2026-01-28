@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Basic Pong HTML Game</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            text-align: center;
+            background-color: #818181;
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+        <canvas width="750" height="585" id="game"></canvas>
+
+        <div id="mySidenav" class="sidenav">
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <a href="../Homepage/index.html">Home</a>
+            <a href="../Informatie/index.html">Informatie</a>
+            <a href="../Muziek/index.html">Muziek</a>
+            <a href="../Gamepage/index.html">Games</a>
+            <a href="../Filmpage/mars cinema.html">Films</a>
+            <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+            <a href="../Communicatie/index.html">Communicatie</a>
+            <a href="../Quiz/mars quiz.html">Quiz</a>
+            <a href="../Over ons/index.html">Over ons</a>
+        </div>
+        <canvas id="pong" width="600" height="400"></canvas>
+
+
+
+    </div>
+    <script>
+        //  Get HTML Canvas
+        const canvas = document.getElementById("pong");
+        const context = canvas.getContext("2d");
+
+        // Create the user paddle Object
+        const user = {
+            x: 0,
+            y: canvas.height / 2 - 100 / 2,
+            width: 20,
+            height: 100,
+            color: "WHITE",
+            score: 0
+        }
+
+        // Create the com paddle Object
+        const com = {
+            x: canvas.width - 20,
+            y: canvas.height / 2 - 100 / 2,
+            width: 20,
+            height: 100,
+            color: "WHITE",
+            score: 0
+        }
+
+        // Create the ball Object
+        const ball = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 10,
+            speed: 5,
+            velocityX: 5,
+            velocityY: 5,
+            color: "WHITE"
+        }
+
+        // Create the net Object
+        const net = {
+            x: canvas.width / 2 - 1,
+            y: 0,
+            width: 2,
+            height: 10,
+            color: "WHITE"
+        }
+
+        // Draw Net
+        function drawNet() {
+            for (let i = 0; i <= canvas.height; i += 15) {
+                drawRect(net.x, net.y + i, net.width, net.height, net.color);
+            }
+        }
+
+        // Draw Rect Function
+        function drawRect(x, y, w, h, color) {
+            context.fillStyle = color;
+            context.fillRect(x, y, w, h);
+        }
+
+        //  Draw Circle
+        function drawCircle(x, y, r, color) {
+            context.fillStyle = color;
+            context.beginPath();
+            context.arc(x, y, r, 0, Math.PI * 2, false);
+            context.closePath();
+            context.fill();
+        }
+
+        // Draw Text
+        function drawText(text, x, y, color) {
+            context.fillStyle = color;
+            context.font = "45px Courier New";
+            context.fillText(text, x, y);
+        }
+
+        // Control the user paddle
+        canvas.addEventListener("mousemove", movePaddle);
+
+        function movePaddle(evt) {
+            let rect = canvas.getBoundingClientRect();
+            user.y = evt.clientY - rect.top - user.height / 2;
+        }
+
+        // Collision Detection ( b = ball , p = player)
+        function collision(b, p) {
+            b.top = b.y - b.radius;
+            b.bottom = b.y + b.radius;
+            b.left = b.x - b.radius;
+            b.right = b.x + b.radius;
+
+            p.top = p.y;
+            p.bottom = p.y + p.height;
+            p.left = p.x;
+            p.right = p.x + p.width;
+
+            return b.right > p.left && b.bottom > p.top && b.left < p.right && b.top < p.bottom;
+        }
+
+        // Reset Ball
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.velocityX = -ball.velocityX;
+            ball.speed = 5;
+        }
+
+        // Update : pos, mov, score, etc Game Logic
+        function update() {
+
+            // Change the score if the ball exceeds the canvas width and reset the ball
+            if (ball.x - ball.radius < 0) {
+                com.score++;
+                resetBall();
+            } else if (ball.x + ball.radius > canvas.width) {
+                user.score++;
+                resetBall();
+            }
+
+            // Increasing ball velocity
+            ball.x += ball.velocityX;
+            ball.y += ball.velocityY;
+
+            // Simples computer AI
+            com.y += ((ball.y - (com.y + com.height / 2))) * 0.1;
+
+            // When the ball collides with the bottom or top walls we inverse the y velocity.
+            if (ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) {
+                ball.velocityY = -ball.velocityY;
+            }
+
+            // Check if the paddle hit the user or the com paddle
+            let player = (ball.x + ball.radius < canvas.width / 2) ? user : com;
+
+            // If the ball hits a paddle
+            if (collision(ball, player)) {
+                // Check where the ball hits the paddle
+                let collidePoint = (ball.y - (player.y + player.height / 2));
+                // Normalize the value of collidePoint, to get numbers between -1 and 1.
+                collidePoint = collidePoint / (player.height / 2);
+
+                // When the ball hits the top of a paddle we want the ball, to take a -45 degrees angle
+                // When the ball hits the center of the paddle we want the ball to take a 0 degrees angle
+                // When the ball hits the bottom of the paddle we want the ball to take a 45 degrees
+                // Math.PI/4 = 45degrees
+                let angleRad = (Math.PI / 4) * collidePoint;
+
+                // Change the X and Y velocity direction
+                let direction = (ball.x + ball.radius < canvas.width / 2) ? 1 : -1;
+                ball.velocityX = direction * ball.speed * Math.cos(angleRad);
+                ball.velocityY = ball.speed * Math.sin(angleRad);
+
+                // Speed up the ball every time a paddle hits it.
+                ball.speed += 0.5;
+            }
+
+            // Limit the ball speed so that it doesn't go trough the paddles
+            if (ball.speed >= 30) {
+                ball.speed = 30;
+            }
+        }
+
+        // Render the Game
+        function render() {
+            // Clear the canvas
+            drawRect(0, 0, canvas.clientWidth, canvas.clientHeight, "BLACK");
+
+            // Draw the net
+            drawNet();
+
+            //Draw the score
+            drawText(user.score, canvas.width / 4, canvas.height / 8, "WHITE");
+            drawText(com.score, 3 * canvas.width / 4, canvas.height / 8, "WHITE");
+
+            // Draw the user and computer paddle
+            drawRect(user.x, user.y, user.width, user.height, user.color);
+            drawRect(com.x, com.y, com.width, com.height, com.color);
+
+            // Draw the ball
+            drawCircle(ball.x, ball.y, ball.radius, ball.color);
+        }
+
+        // Game Init
+        function game() {
+            update();
+            render();
+        }
+
+        // Loop
+        const framePerSecond = 60;
+        setInterval(game, 1000 / framePerSecond);
+
+        function openNav() {
+            document.getElementById("mySidenav").style.width = "250px";
+            document.getElementById("main").style.marginLeft = "250px";
+            document.body.style.backgroundColor = "rgba(0,0,0,0.4)";
+        }
+
+        function closeNav() {
+            document.getElementById("mySidenav").style.width = "0";
+            document.getElementById("main").style.marginLeft = "0";
+            document.body.style.backgroundColor = "white";
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>About Us</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(120deg, #1d2671, #c33764);
+            background-size: 300% 300%;
+            animation: gradientMove 10s ease infinite;
+            color: #fff;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .about {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .about h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            max-width: 650px;
+            margin: 0 auto 50px;
+            color: #e0e0e0;
+        }
+
+        .team {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .member {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            width: 280px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .member:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .member img {
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            margin-bottom: 18px;
+        }
+
+        .member h2 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .member h3 {
+            font-size: 1rem;
+            color: #ddd;
+            margin-bottom: 12px;
+        }
+
+        .member p {
+            font-size: 0.95rem;
+            color: #eee;
+        }
+
+        .member.active {
+            outline: 2px solid #fff;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .team {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+
+        <section class="about">
+            <h1>Over ons</h1>
+            <p class="intro">
+
+            </p>
+
+            <div class="team">
+                <div class="member" onclick="selectMember(this)">
+                    <img src="./Foto's/Maxim.jpeg" style="width: 50%;">
+                    <h2>Maxim van Roon</h2>
+                    <h3>Software Developer</h3>
+                    <p>Heeft de muziekpagina, over ons pagina en de game pagina gemaakt.</p>
+                </div>
+
+                <div class="member" onclick="selectMember(this)">
+                    <img src="./Foto's/sven.jpeg" style="width: 50%;">
+                    <h2>Sven van Seters</h2>
+                    <h3>Software Developer</h3>
+                    <p>Heeft de homepagina, info pagina en communicatie pagina gemaakt.</p>
+                </div>
+
+                <div class="member" onclick="selectMember(this)">
+                    <img src="./Foto's/Mike.png" style="width: 50%;">
+                    <h2>Mike de Witte</h2>
+                    <h3>Software Developer</h3>
+                    <p>Heeft de filmpagina, eten en drinken menu en quiz pagina gemaakt.</p>
+                </div>
+            </div>
+        </section>
+        <div id="mySidenav" class="sidenav">
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <a href="../Homepage/index.html">Home</a>
+            <a href="../Informatie/index.html">Informatie</a>
+            <a href="../Muziek/index.html">Muziek</a>
+            <a href="../Gamepage/index.html">Games</a>
+            <a href="../Filmpage/mars cinema.html">Films</a>
+            <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+            <a href="../Communicatie/index.html">Communicatie</a>
+            <a href="../Quiz/mars quiz.html">Quiz</a>
+            <a href="../Over ons/index.html">Over ons</a>
+            <script>
+                function selectMember(selected) {
+                    document.querySelectorAll(".member").forEach(m => {
+                        m.classList.remove("active");
+                    });
+                    selected.classList.add("active");
+                }
+                function openNav() {
+                    document.getElementById("mySidenav").style.width = "250px";
+                    document.getElementById("main").style.marginLeft = "250px";
+                    document.body.style.backgroundColor = "rgba(0,0,0,0.4)";
+                }
+
+                function closeNav() {
+                    document.getElementById("mySidenav").style.width = "0";
+                    document.getElementById("main").style.marginLeft = "0";
+                    document.body.style.backgroundColor = "white";
+                }
+            </script>
+
+</body>
+
+</html>

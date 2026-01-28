@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Mars Missie Controle</title>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle at center, #0a1a33, #000);
+            color: #fff;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 10px;
+            color: #7cc7ff;
+        }
+
+        /* RUIMTE */
+        .ruimte {
+            position: relative;
+            width: 200vw;
+            height: 70vh;
+            transition: transform .1s linear;
+        }
+
+        .planeet {
+            position: absolute;
+            border-radius: 50%
+        }
+
+        .aarde {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #2eccff, #003366);
+            left: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .mars {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #ff6a3d, #7a1e00);
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .baan {
+            position: absolute;
+            width: 80%;
+            height: 40%;
+            border: 2px dashed rgba(255, 255, 255, .25);
+            border-radius: 50%;
+            left: 10%;
+            top: 30%;
+        }
+
+        /* RAKET */
+        .raket {
+            position: absolute;
+            font-size: 26px;
+            transform: translate(-50%, -50%);
+        }
+
+        .vlam {
+            position: absolute;
+            font-size: 16px;
+            transform: translate(-50%, 50%);
+        }
+
+        .trail {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, .3);
+            border-radius: 50%;
+        }
+
+        /* PANEL */
+        .panel {
+            height: 30vh;
+            background: rgba(0, 0, 0, .65);
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 48%;
+        }
+
+        .row {
+            margin: 3px 0
+        }
+
+        .label {
+            color: #aaa
+        }
+
+        input,
+        button {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        button {
+            background: #0d3b66;
+            border: none;
+            color: white;
+            padding: 6px;
+            cursor: pointer;
+        }
+
+        button.active {
+            background: #1e90ff;
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+        <h1>Informatie</h1>
+
+        <div id="viewport">
+            <div class="ruimte" id="ruimte">
+                <div class="planeet aarde"></div>
+                <div class="planeet mars"></div>
+                <div class="baan" id="baan"></div>
+                <div class="raket" id="raket">🚀</div>
+                <div class="vlam" id="vlam">🔥</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <!-- LINKS: RAKET INFO -->
+            <div class="column">
+                <div class="row"><strong>ARES-1</strong></div>
+                <div class="row"><span class="label">Snelheid:</span> <span id="speed"></span></div>
+                <div class="row"><span class="label">Brandstof:</span> <span id="fuel"></span></div>
+                <div class="row"><span class="label">Resterende afstand:</span> <span id="distance"></span></div>
+                <div class="row"><span class="label">Aankomst (UTC):</span> <span id="arrival"></span></div>
+                <div class="row"><span class="label">Status:</span> <span id="status"></span></div>
+            </div>
+
+            <!-- RECHTS: BEDIENINGEN -->
+            <div class="column">
+                <div class="row label">⚡ Motorvermogen</div>
+                <input type="range" min="15" max="35" value="25" id="speedControl">
+
+                <div class="row label">⏩ Tijdversnelling</div>
+                <div class="row">
+                    <button class="active" onclick="setTimeWarp(1)">×1 Realtime</button>
+                    <button onclick="setTimeWarp(10)">×10</button>
+                    <button onclick="setTimeWarp(100)">×100</button>
+                </div>
+
+                <button id="courseBtn">Koerscorrectie: AAN</button>
+                <div id="mySidenav" class="sidenav">
+                    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+                    <a href="../Homepage/index.html">Home</a>
+                    <a href="../Informatie/index.html">Informatie</a>
+                    <a href="../Muziek/index.html">Muziek</a>
+                    <a href="../Gamepage/index.html">Games</a>
+                    <a href="../Filmpage/mars cinema.html">Films</a>
+                    <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+                    <a href="../Communicatie/index.html">Communicatie</a>
+                    <a href="../Quiz/mars quiz.html">Quiz</a>
+                    <a href="../Over ons/index.html">Over ons</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openNav() {
+                document.getElementById("mySidenav").style.width = "250px";
+                document.getElementById("main").style.marginLeft = "250px";
+                document.body.style.backgroundColor = "rgba(0,0,0,0.4)";
+            }
+
+            function closeNav() {
+                document.getElementById("mySidenav").style.width = "0";
+                document.getElementById("main").style.marginLeft = "0";
+                document.body.style.backgroundColor = "white";
+            }
+
+            const raket = document.getElementById("raket");
+            const vlam = document.getElementById("vlam");
+            const baan = document.getElementById("baan");
+            const ruimte = document.getElementById("ruimte");
+
+            const speedEl = document.getElementById("speed");
+            const fuelEl = document.getElementById("fuel");
+            const distanceEl = document.getElementById("distance");
+            const arrivalEl = document.getElementById("arrival");
+            const statusEl = document.getElementById("status");
+
+            const speedControl = document.getElementById("speedControl");
+            const courseBtn = document.getElementById("courseBtn");
+
+            const totaleAfstand = 225_000_000;
+
+            let snelheid = 25;
+            let brandstof = 100;
+            let koersCorrectie = true;
+            let timeWarp = 1;
+
+            let lastTime = performance.now();
+            let simulatieTijd = 0;
+
+            speedControl.oninput = e => snelheid = +e.target.value;
+            courseBtn.onclick = () => {
+                koersCorrectie = !koersCorrectie;
+                courseBtn.textContent = "Koerscorrectie: " + (koersCorrectie ? "AAN" : "UIT");
+            };
+
+            function setTimeWarp(v) {
+                timeWarp = v;
+                document.querySelectorAll(".panel button")
+                    .forEach(b => b.classList.remove("active"));
+                event.target.classList.add("active");
+            }
+
+            function addTrail(x, y) {
+                const d = document.createElement("div");
+                d.className = "trail";
+                d.style.left = x + "px";
+                d.style.top = y + "px";
+                ruimte.appendChild(d);
+                setTimeout(() => d.remove(), 2500);
+            }
+
+            function animate(now) {
+                const delta = (now - lastTime) / 1000;
+                lastTime = now;
+                simulatieTijd += delta * timeWarp;
+
+                let progress = Math.min(simulatieTijd * snelheid / totaleAfstand, 1);
+                if (!koersCorrectie) progress *= 0.995;
+
+                const angle = progress * Math.PI;
+                const a = baan.offsetWidth / 2;
+                const b = baan.offsetHeight / 2;
+
+                const x = baan.offsetLeft + a + a * Math.cos(Math.PI - angle);
+                const y = baan.offsetTop + b + b * Math.sin(angle);
+
+                raket.style.left = x + "px";
+                raket.style.top = y + "px";
+                raket.style.transform = `translate(-50%,-50%) rotate(${angle}rad)`;
+
+                vlam.style.left = x + "px";
+                vlam.style.top = y + "px";
+                vlam.style.transform = `translate(-50%,50%) rotate(${angle}rad)`;
+
+                addTrail(x, y);
+
+                if (brandstof > 0 && progress < 1) {
+                    brandstof -= 0.02 * snelheid * timeWarp;
+                }
+
+                const resterend = Math.max(totaleAfstand * (1 - progress), 0);
+                const aankomst = new Date(Date.now() + (resterend / snelheid) * 1000);
+
+                speedEl.textContent = snelheid + " km/s";
+                fuelEl.textContent = Math.max(brandstof, 0).toFixed(1) + " %";
+                distanceEl.textContent = Math.round(resterend).toLocaleString() + " km";
+                arrivalEl.textContent = aankomst.toISOString().slice(0, 19).replace("T", " ");
+                statusEl.textContent =
+                    progress >= 1 ? "Gelanded op Mars 🔴" :
+                        brandstof <= 0 ? "Brandstof op ⚠️" : "Onderweg naar Mars…";
+
+                // camera volgt raket
+                ruimte.style.transform = `translateX(${window.innerWidth / 2 - x}px)`;
+
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+        </script>
+
+</body>
+
+</html>

@@ -1,0 +1,156 @@
+#hoder{
+    color: #00ffff; /* neon cyan */
+    text-shadow: 0 0 8px #00ffff; /* subtiele glow */
+    height: auto;
+    width: 155px;
+}
+
+body{
+    background-color: #05051a; /* donker space blauw */
+    color: #00ffff;
+}
+
+#nieuwtje{
+    background-color: #0b0b2a;
+    height: 815px;
+    width: 400px;
+    position: absolute;
+    color: #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+    border: 1px solid #00ffff; /* subtiel neon randje */
+}
+
+#foto{
+    background-color: #0b0b2a;
+    height: 850px; 
+    width: 1225px;
+    position: absolute;
+    bottom: 21vh;
+    right: 15vw;
+    border: 1px solid #00ffff;
+}
+
+#foto1 { 
+    background-color: #0b0b2a;
+    height:330px;
+    width: 460px;
+    position: absolute;
+    z-index: 1;
+    color: #00ffff;
+    border: 1px solid #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+    transition: box-shadow 0.3s ease;
+    right: 16vw;
+    bottom: 23vh;
+}
+#foto2 {
+    background-color: #0b0b2a;
+    height:330px;
+    width: 460px;
+    position: absolute;
+    z-index: 1;
+    color: #00ffff;
+    border: 1px solid #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+    transition: box-shadow 0.3s ease;
+    right: 16vw;
+    top: 8vh;
+}
+#foto3 {
+    background-color: #0b0b2a;
+    height:330px;
+    width: 460px;
+    position: absolute;
+    z-index: 1;
+    color: #00ffff;
+    border: 1px solid #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+    transition: box-shadow 0.3s ease;
+    left: 31.2vw;
+    bottom: 23vh;
+}
+#foto4 {
+    background-color: #0b0b2a;
+    height:330px;
+    width: 460px;
+    position: absolute;
+    z-index: 1;
+    color: #00ffff;
+    border: 1px solid #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+    transition: box-shadow 0.3s ease;
+    left: 31.2vw;
+    top: 8vh;
+}
+#foto1:hover, #foto2:hover, #foto3:hover, #foto4:hover {
+    box-shadow: 0 0 20px #00ffff; /* hover neon glow */
+}
+
+.sidenav {
+    height: 100%;
+    width: 0;
+    position:fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    background-color: #05051a;
+    overflow-x: hidden;
+    padding-top: 60px;
+    transition: 0.5s;
+}
+
+.sidenav a {
+    padding: 8px 8px 8px 32px;
+    text-decoration: none;
+    font-size: 25px;
+    color: #00ffff;
+    display: block;
+    transition: 0.3s;
+    text-shadow: 0 0 5px #00ffff;
+}
+
+.sidenav a:hover {
+    color: #e0f7ff;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.sidenav .closebtn {
+    top: 0;
+    right: 25px;
+    font-size: 36px;
+    margin-left: 50px;
+}
+
+#main {
+    transition: margin-left .5s;
+    padding: 20px;
+}
+
+@media screen and (max-height: 450px) {
+    .sidenav {padding-top: 15px}
+    .sidenav a {font-size: 18px;}
+}
+
+#contact-us {
+    background-color: #0b0b2a;
+    color: #00ffff;
+    height: 190px;
+    width: 2240px;
+    position: absolute;
+    bottom: 0vh;
+    left: 0vh;
+    text-shadow: 0 0 6px #00ffff;
+    border-top: 1px solid #00ffff;
+}
+
+h1 {
+    font-weight: normal;
+    color: #00ffff;
+    text-shadow: 0 0 8px #00ffff;
+}
+
+.bullet {
+    font-weight: bold;
+    color: #00ffff;
+    text-shadow: 0 0 6px #00ffff;
+}

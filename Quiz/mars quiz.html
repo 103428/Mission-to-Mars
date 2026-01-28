@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(to bottom, #0a0e27 0%, #1a1147 50%, #2d1b69 100%);
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #fff, 0 0 20px #ff4500, 0 0 30px #ff4500;
+            }
+
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 30px #ff4500, 0 0 40px #ff4500;
+            }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            color: #ff4500;
+            letter-spacing: 3px;
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            color: #ffaa00;
+            font-style: italic;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #ff4500;
+            border-radius: 15px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.3);
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            color: #ffaa00;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 69, 0, 0.2);
+            border: 2px solid #ff4500;
+            color: #fff;
+            padding: 15px 25px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            background: rgba(255, 69, 0, 0.4);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+        }
+
+        .answer-btn.correct {
+            background: rgba(0, 255, 136, 0.3);
+            border-color: #00ff88;
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
+
+        .progress {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            color: #00ffff;
+        }
+
+        .next-btn {
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid #00ffff;
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h2 {
+            font-size: 2.5em;
+            color: #ff4500;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 3em;
+            color: #00ff88;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: rgba(255, 69, 0, 0.3);
+            border: 2px solid #ff4500;
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: rgba(255, 69, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 1.1em;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #00ff88;
+        }
+
+        .feedback.incorrect {
+            color: #ff6b6b;
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+        <div class="stars" id="stars"></div>
+
+        <div class="container">
+            <header>
+                <h1>MARS QUIZ!</h1>
+                <p class="tagline">Hoeveel weet je over mars..?</p>
+            </header>
+
+            <div class="quiz-container">
+                <div class="progress">
+                    <span id="current-question">1</span> / <span id="total-questions">8</span>
+                </div>
+
+                <div id="quiz">
+                    <div class="question active" data-question="0">
+                        <div class="question-text">Welke kleur heeft Mars?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="true">Rood</button>
+                            <button class="answer-btn" data-correct="false">Blauw</button>
+                            <button class="answer-btn" data-correct="false">Groen</button>
+                            <button class="answer-btn" data-correct="false">Oranje</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="1">
+                        <div class="question-text">Hoeveel manen heeft Mars?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">1</button>
+                            <button class="answer-btn" data-correct="true">2</button>
+                            <button class="answer-btn" data-correct="false">3</button>
+                            <button class="answer-btn" data-correct="false">67</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="2">
+                        <div class="question-text">Wat is de naam van de grootste vulkaan op Mars?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">STEAL A BRAINROT!</button>
+                            <button class="answer-btn" data-correct="true">Olympus Mons</button>
+                            <button class="answer-btn" data-correct="false">Valles Marineris</button>
+                            <button class="answer-btn" data-correct="false">Mons Vesuvius</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="3">
+                        <div class="question-text">Hoe lang duurt een dag op Mars?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">12 uur</button>
+                            <button class="answer-btn" data-correct="false">20 uur</button>
+                            <button class="answer-btn" data-correct="true">24,6 uur</button>
+                            <button class="answer-btn" data-correct="false">69 uur</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="4">
+                        <div class="question-text">Wat is de gemiddelde temperatuur op Mars?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">20°C</button>
+                            <button class="answer-btn" data-correct="false">0°C</button>
+                            <button class="answer-btn" data-correct="true">-63°C</button>
+                            <button class="answer-btn" data-correct="false">-120°C</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="5">
+                        <div class="question-text">Hoe heet de eerste Mars rover die NASA naar Mars stuurde?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">KSI Olatunji</button>
+                            <button class="answer-btn" data-correct="false">Opportunity</button>
+                            <button class="answer-btn" data-correct="true">Sojourner</button>
+                            <button class="answer-btn" data-correct="false">Perseverance</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="6">
+                        <div class="question-text">Waarom is Mars rood?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">Door vulkaanuitbarstingen</button>
+                            <button class="answer-btn" data-correct="true">Door ijzeroxide (roest) in de bodem</button>
+                            <button class="answer-btn" data-correct="false">Door rode planten</button>
+                            <button class="answer-btn" data-correct="false">Door de overheid</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="question" data-question="7">
+                        <div class="question-text">Hoe lang duurt het om van de Aarde naar Mars te reizen?</div>
+                        <div class="answers">
+                            <button class="answer-btn" data-correct="false">1 maand</button>
+                            <button class="answer-btn" data-correct="false">3 maanden</button>
+                            <button class="answer-btn" data-correct="true">7-9 maanden</button>
+                            <button class="answer-btn" data-correct="false">2 jaar</button>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+                </div>
+
+                <button class="next-btn" id="next-btn">Volgende Vraag</button>
+
+                <div class="result" id="result">
+                    <h2>Quiz Voltooid! 🎉</h2>
+                    <div class="score">
+                        <span id="score">0</span> / 8
+                    </div>
+                    <p id="result-message"></p>
+                    <button class="restart-btn" id="restart-btn">Opnieuw Spelen</button>
+                </div>
+            </div>
+        </div>
+        <div id="mySidenav" class="sidenav">
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <a href="../Homepage/index.html">Home</a>
+            <a href="../Informatie/index.html">Informatie</a>
+            <a href="../Muziek/index.html">Muziek</a>
+            <a href="../Gamepage/index.html">Games</a>
+            <a href="../Filmpage/mars cinema.html">Films</a>
+            <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+            <a href="../Communicatie/index.html">Communicatie</a>
+            <a href="../Quiz/mars quiz.html">Quiz</a>
+            <a href="../Over ons/index.html">Over ons</a>
+        </div>
+
+
+
+
+    </div>
+    <script>
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const questions = document.querySelectorAll('.question');
+        const nextBtn = document.getElementById('next-btn');
+        const resultDiv = document.getElementById('result');
+        const scoreSpan = document.getElementById('score');
+        const resultMessage = document.getElementById('result-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const currentQuestionSpan = document.getElementById('current-question');
+
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                if (answered) return;
+
+                answered = true;
+                const isCorrect = this.getAttribute('data-correct') === 'true';
+                const feedback = this.closest('.question').querySelector('.feedback');
+
+                if (isCorrect) {
+                    this.classList.add('correct');
+                    score++;
+                    feedback.textContent = '✓ Correct!';
+                    feedback.className = 'feedback correct';
+                } else {
+                    this.classList.add('incorrect');
+                    feedback.textContent = '✗ Helaas, dat is niet juist.';
+                    feedback.className = 'feedback incorrect';
+
+                    const correctBtn = this.closest('.answers').querySelector('[data-correct="true"]');
+                    correctBtn.classList.add('correct');
+                }
+
+                const allBtns = this.closest('.answers').querySelectorAll('.answer-btn');
+                allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+                nextBtn.classList.add('show');
+            });
+        });
+
+        nextBtn.addEventListener('click', function () {
+            currentQuestion++;
+            answered = false;
+
+            if (currentQuestion < questions.length) {
+                questions.forEach(q => q.classList.remove('active'));
+                questions[currentQuestion].classList.add('active');
+                currentQuestionSpan.textContent = currentQuestion + 1;
+                nextBtn.classList.remove('show');
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', function () {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+
+            questions.forEach(q => {
+                q.classList.remove('active');
+                const btns = q.querySelectorAll('.answer-btn');
+                btns.forEach(b => {
+                    b.classList.remove('correct', 'incorrect');
+                    b.style.pointerEvents = 'auto';
+                });
+                q.querySelector('.feedback').textContent = '';
+            });
+
+            questions[0].classList.add('active');
+            currentQuestionSpan.textContent = '1';
+            nextBtn.classList.remove('show');
+            resultDiv.classList.remove('show');
+            document.getElementById('quiz').style.display = 'block';
+        });
+
+        function showResults() {
+            document.getElementById('quiz').style.display = 'none';
+            nextBtn.classList.remove('show');
+            resultDiv.classList.add('show');
+            scoreSpan.textContent = score;
+
+            if (score === 8) {
+                resultMessage.textContent = 'Perfect! Je bent een echte Mars expert! 🚀';
+            } else if (score >= 6) {
+                resultMessage.textContent = 'Geweldig gedaan! Je weet veel over Mars! 🌟';
+            } else if (score >= 4) {
+                resultMessage.textContent = 'Niet slecht! Je hebt nog wat te leren over Mars. 🌙';
+            } else {
+                resultMessage.textContent = 'Blijf oefenen! Mars heeft nog veel geheimen voor je! ☄️';
+            }
+        }
+        function openNav() {
+            document.getElementById("mySidenav").style.width = "250px";
+            document.getElementById("main").style.marginLeft = "250px";
+            document.body.style.backgroundColor = "rgba(0,0,0,0.4)";
+        }
+
+        function closeNav() {
+            document.getElementById("mySidenav").style.width = "0";
+            document.getElementById("main").style.marginLeft = "0";
+            document.body.style.backgroundColor = "white";
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars Cinema</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: linear-gradient(to bottom, rgba(10, 14, 39, 0.95), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #00ffff;
+        }
+
+        .hero {
+            position: relative;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            padding: 0 50px;
+            margin-top: 80px;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #00ffff;
+            text-shadow: 0 0 30px #00ffff;
+        }
+
+        .hero p {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-play {
+            background: #00ffff;
+            color: #0a0e27;
+        }
+
+        .btn-play:hover {
+            background: #00cccc;
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        .btn-info {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .btn-info:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .section {
+            padding: 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: #ffaa00;
+        }
+
+        .movie-row {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: #00ffff #0a0e27;
+        }
+
+        .movie-row::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .movie-row::-webkit-scrollbar-track {
+            background: #0a0e27;
+        }
+
+        .movie-row::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 10px;
+        }
+
+        .movie-card {
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .movie-card iframe {
+            width: 100%;
+            height: 200px;
+            border: none;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-info h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #ffaa00;
+        }
+
+        .movie-info p {
+            font-size: 0.95em;
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #00ff88;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(10, 14, 39, 0.95);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2em;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #00ffff;
+        }
+
+        .modal-content iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content h2 {
+            color: #00ffff;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            padding-top: 60px;
+            transition: 0.5s;
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {
+                padding-top: 15px
+            }
+
+            .sidenav a {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Span"><span style="font-size: 50px; cursor: pointer;" onclick="openNav()">&#9776</span></div>
+
+    <div id="main">
+        <div class="stars" id="stars"></div>
+
+        <nav class="navbar">
+            <div class="logo">MARS CINEMA</div>
+            <div class="nav-links">
+            </div>
+        </nav>
+
+        <section class="section">
+            <h2> Populaire Mars Films</h2>
+            <div class="movie-row">
+                <div class="movie-card" onclick="openModal('interstellar')">
+                    <iframe src="https://www.youtube.com/embed/zSWdZVtXT7E" allowfullscreen></iframe>
+                    <div class="movie-info">
+                        <h3>Interstellar</h3>
+                        <p>Een ruimteavontuur over tijd, liefde en overleven voorbij de sterren.</p>
+                        <div class="movie-meta">
+                            <span>⭐ 8.7/10</span>
+                            <span>📅 2014</span>
+                            <span>⏱ 169 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="movie-card" onclick="openModal('gravity')">
+                    <iframe src="https://www.youtube.com/embed/OiTiKOy59o4" allowfullscreen></iframe>
+                    <div class="movie-info">
+                        <h3>Gravity</h3>
+                        <p>Na een ramp in de ruimte moet een astronaut zichzelf redden en de weg naar huis vinden.</p>
+                        <div class="movie-meta">
+                            <span>⭐ 7.7/10</span>
+                            <span>📅 2013</span>
+                            <span>⏱ 91 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="movie-card" onclick="openModal('martian')">
+                    <iframe src="https://www.youtube.com/embed/ej3ioOneTy8" allowfullscreen></iframe>
+                    <div class="movie-info">
+                        <h3>The Martian</h3>
+                        <p>Een astronaut moet zijn vindingrijkheid gebruiken om te overleven op Mars na achtergelaten te
+                            zijn.</p>
+                        <div class="movie-meta">
+                            <span>⭐ 8.0/10</span>
+                            <span>📅 2015</span>
+                            <span>⏱ 144 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="modal" id="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">×</span>
+                <iframe id="modal-video" allowfullscreen></iframe>
+                <h2 id="modal-title"></h2>
+                <p id="modal-description"></p>
+                <div class="movie-meta" id="modal-meta"></div>
+            </div>
+        </div>
+        <div id="mySidenav" class="sidenav">
+            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <a href="../Homepage/index.html">Home</a>
+            <a href="../Informatie/index.html">Informatie</a>
+            <a href="../Muziek/index.html">Muziek</a>
+            <a href="../Gamepage/index.html">Games</a>
+            <a href="../Filmpage/mars cinema.html">Films</a>
+            <a href="../Eetmenu pagina/mars restaurant.html">Eten en drinken</a>
+            <a href="../Communicatie/index.html">Communicatie</a>
+            <a href="../Quiz/mars quiz.html">Quiz</a>
+            <a href="../Over ons/index.html">Over ons</a>
+        </div>
+
+        <footer>
+            <p>&copy; 2026, Maxim van Roon, Sven van Seters & Mike de Witte| Mission to Mars</p>
+        </footer>
+
+        <script>
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+
+            const movies = {
+                interstellar: {
+                    title: 'Interstellar',
+                    video: 'https://www.youtube.com/embed/zSWdZVtXT7E',
+                    description: 'In de nabije toekomst staat de aarde op het punt onleefbaar te worden. Een team van ontdekkingsreizigers, geleid door voormalig piloot Cooper, maakt gebruik van een nieuw ontdekt wormgat om de grenzen van menselijke ruimtevaart te verleggen en een nieuwe planeet te vinden die geschikt is voor menselijk leven.',
+                    meta: '⭐ 8.7/10 | 📅 2014 | ⏱ 169 min | 🎬 Christopher Nolan'
+                },
+                gravity: {
+                    title: 'Gravity',
+                    video: 'https://www.youtube.com/embed/OiTiKOy59o4',
+                    description: 'Dr. Ryan Stone is een medisch ingenieur op haar eerste ruimtemissie. Haar commandant is veteraan astronaut Matt Kowalski. Tijdens een routinematige ruimtewandeling gaat het vreselijk mis. Het shuttle wordt vernietigd en Stone en Kowalski worden samen losgeslagen in de ruimte, verbonden door alleen een dunne kabel.',
+                    meta: '⭐ 7.7/10 | 📅 2013 | ⏱ 91 min | 🎬 Alfonso Cuarón'
+                },
+                martian: {
+                    title: 'The Martian',
+                    video: 'https://www.youtube.com/embed/ej3ioOneTy8',
+                    description: 'Tijdens een bemande missie naar Mars wordt astronaut Mark Watney voor dood achtergelaten door zijn bemanning nadat een zware storm hem raakt. Tegen alle verwachtingen in overleeft Watney en bevindt zich gestrand en alleen op de vijandige planeet. Met slechts beperkte voorraden moet hij zijn vindingrijkheid gebruiken om te overleven.',
+                    meta: '⭐ 8.0/10 | 📅 2015 | ⏱ 144 min | 🎬 Ridley Scott'
+                }
+            };
+
+            function openModal(movieId) {
+                const movie = movies[movieId];
+                const modal = document.getElementById('modal');
+                const modalVideo = document.getElementById('modal-video');
+                const modalTitle = document.getElementById('modal-title');
+                const modalDescription = document.getElementById('modal-description');
+                const modalMeta = document.getElementById('modal-meta');
+
+                modalVideo.src = movie.video + '?autoplay=1';
+                modalTitle.textContent = movie.title;
+                modalDescription.textContent = movie.description;
+                modalMeta.textContent = movie.meta;
+
+                modal.classList.add('active');
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('modal');
+                const modalVideo = document.getElementById('modal-video');
+
+                modal.classList.remove('active');
+                modalVideo.src = '';
+            }
+
+            document.getElementById('modal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+            function openNav() {
+                document.getElementById("mySidenav").style.width = "250px";
+                document.getElementById("main").style.marginLeft = "250px";
+
+            }
+
+            function closeNav() {
+                document.getElementById("mySidenav").style.width = "0";
+                document.getElementById("main").style.marginLeft = "0";
+
+            }
+        </script>
+</body>
+
+</html>
